@@ -1,0 +1,18 @@
+; Name: Gasser Ahmed, ID:20250142
+; Name: Mahmoud Abd El-Naser, ID:20250612
+; Name: Shrouk Ibrahim, ID:20251207
+; Name: Doha Ashraf, ID: 20251214
+; -------------------------------------
+; Vole Machine Program
+; Purpose: Combine bit patterns 04 hex (4 decimal) and 40 hex (64 decimal) 
+; using bitwise OR (result 44 hex / 68 decimal), mask with 04 hex (4 decimal) 
+; using bitwise AND, and store result (04 hex / 4 decimal) into memory location 00
+; -------------------------------------
+
+2004   ; Load immediate value 04 hex (4 decimal) into register 0
+2140   ; Load immediate value 40 hex (64 decimal) into register 1
+7201   ; Bitwise OR registers 0 and 1, store result (44 hex / 68 decimal) in register 2
+2304   ; Load immediate value 04 hex (4 decimal) into register 3
+8423   ; Bitwise AND registers 2 and 3, store result (04 hex / 4 decimal) in register 4
+3400   ; Store register 4 (04 hex / 4 decimal) into memory location 00
+C000   ; Halt
