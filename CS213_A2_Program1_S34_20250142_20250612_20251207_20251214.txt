@@ -1,0 +1,17 @@
+; Name: Gasser Ahmed, ID:20250142
+; Name: Mahmoud Abd El-Naser, ID:20250612
+; Name: Shrouk Ibrahim, ID:20251207
+; Name: Doha Ashraf, ID: 20251214
+; -------------------------------------
+; Vole Machine Program
+; Purpose: Load 7 and 15 (0F hex), add them to get 16 hex (22 decimal)
+; double that result using addition to get 2C hex (44 decimal)
+; and store it into memory location F1
+; -------------------------------------
+
+2007   ; Load immediate value 07 into register 0
+210F   ; Load immediate value 0F into register 1
+5201   ; Add registers 0 and 1, store result (16 hex) in register 2
+5422   ; Add register 2 to itself (double it), store result (2C hex) in register 4
+34F1   ; Store register 4 into memory location F1
+C000   ; Halt
