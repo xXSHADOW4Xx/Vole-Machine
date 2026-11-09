@@ -2,6 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <sstream>
 using namespace std;
 
 Machine::Machine() {}
@@ -43,16 +44,56 @@ void Machine::loadProgramFile()
     }
 
     vector<string> bytes;
-    string token;
+    string line;
     
-    while (file >> token)
+    while (getline(file, line))
     {
-        if (!isValidByte(token))
+        size_t firstNonSpace = line.find_first_not_of(" \t\r\n");
+        if (firstNonSpace == string::npos || line[firstNonSpace] == ';')
         {
-            cout << "Invalid token \"" << token << "\" in the file. Each token must be 2 hex digits.\n";
-            return;
+            continue;
         }
-        bytes.push_back(alu.toUpper(token));
+
+        size_t commentPos = line.find(';');
+        if (commentPos != string::npos)
+        {
+            line = line.substr(0, commentPos);
+        }
+
+        stringstream ss(line);
+        string token;
+        while (ss >> token)
+        {
+            if (token.size() == 4)
+            {
+                string b1 = token.substr(0, 2);
+                string b2 = token.substr(2, 2);
+                
+                if (!isValidByte(b1) || !isValidByte(b2))
+                {
+                    cout << "Invalid token \"" << token << "\" in the file.\n";
+                    return;
+                }
+                bytes.push_back(alu.toUpper(b1));
+                bytes.push_back(alu.toUpper(b2));
+            }
+
+            else if (token.size() == 2)
+            {
+                if (!isValidByte(token))
+                {
+                    cout << "Invalid token \"" << token << "\" in the file.\n";
+                    return;
+                }
+                bytes.push_back(alu.toUpper(token));
+            }
+
+            else
+            {
+                cout << "Invalid token size \"" << token << "\". Each token must be 2 or 4 hex digits.\n";
+                return;
+            }
+        }
     }
 
     if (bytes.empty())
@@ -67,13 +108,13 @@ void Machine::loadProgramFile()
         return;
     }
 
-    if (start + (int)bytes.size() > 256)
+    if (start + int(bytes.size()) > 256)
     {
         cout << "The program does not fit in memory from this address\n";
         return;
     }
 
-    for (int i = 0; i < (int)bytes.size() ;i++)
+    for (int i = 0; i < int(bytes.size()) ;++i)
     {
         processor.mem().Set(start + i, bytes[i]);
     }
