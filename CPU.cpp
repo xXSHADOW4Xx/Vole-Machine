@@ -2,14 +2,14 @@
 #include <iostream>
 using namespace std;
 
-CPU::CPU():programCounter(0), instructionRegister("0000"), halted(false), errorMessage("") {}
+CPU::CPU() {}
 
-Register& CPU::regg()
+Register &CPU::regg()
 {
     return reg;
 }
 
-Memory& CPU::mem()
+Memory &CPU::mem()
 {
     return memory;
 }
@@ -21,6 +21,11 @@ void CPU::reset(int startAddress)
     halted = false;
     errorMessage = "";
     screen.clear();
+
+    for (int i = 0; i < 16; i++)
+    {
+        reg.Set_reg(i, "00");
+    }
 }
 
 bool CPU::fetch()
@@ -83,70 +88,70 @@ void CPU::execute()
 
     switch (c)
     {
-        case '1':
-            cu.load(r, xy, reg, memory);
-            break;
+    case '1':
+        cu.load(r, xy, reg, memory);
+        break;
 
-        case '2':
-            cu.loadValue(r, instructionRegister.substr(2, 2), reg);
-            break;
+    case '2':
+        cu.loadValue(r, instructionRegister.substr(2, 2), reg);
+        break;
 
-        case '3':
-            cu.store(r, xy, reg, memory);
+    case '3':
+        cu.store(r, xy, reg, memory);
 
-            if (xy == 0)
+        if (xy == 0xFF)
+        {
+            screen.push_back(reg.Get_Specific_Reg(r));
+        }
+        break;
+
+    case '4':
+        cu.move(s, t, reg);
+        break;
+
+    case '5':
+        reg.Set_reg(r, alu.add(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
+        break;
+
+    case '6':
+        reg.Set_reg(r, alu.addFloat(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
+        break;
+
+    case '7':
+        reg.Set_reg(r, alu.bitOr(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
+        break;
+
+    case '8':
+        reg.Set_reg(r, alu.bitAnd(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
+        break;
+
+    case '9':
+        reg.Set_reg(r, alu.bitXor(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
+        break;
+
+    case 'A':
+        reg.Set_reg(r, alu.rotateRight(reg.Get_Specific_Reg(r), t));
+        break;
+
+    case 'B':
+        if (cu.jump(r, reg))
+        {
+            if (xy % 2 != 0)
             {
-                screen.push_back(reg.Get_Specific_Reg(r));
+                halted = true;
+                errorMessage = "Jump to an odd address (" + alu.decToHex(xy) + ")";
             }
-            break;
 
-        case '4':
-            cu.move(s, t, reg);
-            break;
-
-        case '5':
-            reg.Set_reg(r, alu.add(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
-            break;
-
-        case '6':
-            reg.Set_reg(r, alu.addFloat(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
-            break;
-
-        case '7':
-            reg.Set_reg(r, alu.bitOr(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
-            break;
-
-        case '8':
-            reg.Set_reg(r, alu.bitAnd(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
-            break;
-
-        case '9':
-            reg.Set_reg(r, alu.bitXor(reg.Get_Specific_Reg(s), reg.Get_Specific_Reg(t)));
-            break;
-
-        case 'A':
-            reg.Set_reg(r, alu.rotateRight(reg.Get_Specific_Reg(r), t));
-            break;
-
-        case 'B':
-            if (cu.jump(r, reg))
+            else
             {
-                if (xy % 2 != 0)
-                {
-                    halted = true;
-                    errorMessage = "Jump to an odd address (" + alu.decToHex(xy) + ")";
-                }
-
-                else
-                {
-                    programCounter = xy;
-                }
+                programCounter = xy;
             }
-            break;
+        }
+        break;
 
-        case 'C':
-            halted = true;
-            break;
+    case 'C':
+        halted = true;
+        break;
     }
 }
 

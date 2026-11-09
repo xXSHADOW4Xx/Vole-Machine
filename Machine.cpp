@@ -7,7 +7,7 @@ using namespace std;
 
 Machine::Machine() {}
 
-bool Machine::isValidByte(string& text)
+bool Machine::isValidByte(string &text)
 {
     return text.size() == 2 && alu.isValidHexadecimal(text);
 }
@@ -45,7 +45,7 @@ void Machine::loadProgramFile()
 
     vector<string> bytes;
     string line;
-    
+
     while (getline(file, line))
     {
         size_t firstNonSpace = line.find_first_not_of(" \t\r\n");
@@ -68,7 +68,7 @@ void Machine::loadProgramFile()
             {
                 string b1 = token.substr(0, 2);
                 string b2 = token.substr(2, 2);
-                
+
                 if (!isValidByte(b1) || !isValidByte(b2))
                 {
                     cout << "Invalid token \"" << token << "\" in the file.\n";
@@ -114,7 +114,12 @@ void Machine::loadProgramFile()
         return;
     }
 
-    for (int i = 0; i < int(bytes.size()) ;++i)
+    for (int i = 0; i < 256; ++i)
+    {
+        processor.mem().Set(i, "00");
+    }
+
+    for (int i = 0; i < int(bytes.size()); ++i)
     {
         processor.mem().Set(start + i, bytes[i]);
     }
@@ -238,8 +243,8 @@ bool Machine::runAll()
     }
 
     displayState();
-    
-return true;
+
+    return true;
 }
 
 bool Machine::runStepByStep()
@@ -278,5 +283,5 @@ bool Machine::runStepByStep()
         cout << "Program finished (HALT).\n";
     }
 
-return true;
+    return true;
 }
