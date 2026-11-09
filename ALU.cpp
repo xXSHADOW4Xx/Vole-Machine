@@ -3,7 +3,7 @@
 #include <cctype>
 using namespace std;
 
-int ALU::hexToDec(string& hex)
+int ALU::hexToDec(const string& hex)
 {
     int value = 0;
 
@@ -43,7 +43,7 @@ string ALU::decToHex(int value)
 return result;
 }
 
-bool ALU::isValidHexadecimal(string& hex)
+bool ALU::isValidHexadecimal(const string& hex)
 {
     if (hex.empty())
     {
@@ -71,14 +71,14 @@ string ALU::toUpper(string text)
 return text;
 }
 
-string ALU::add(string& a, string& b)
+string ALU::add(const string& a, const string& b)
 {
     int sum = hexToDec(a) + hexToDec(b);
 
 return decToHex(sum % 256);
 }
 
-float ALU::hexToFloat(string& hex)
+float ALU::hexToFloat(const string& hex)
 {
     int value = hexToDec(hex);
     int sign = value / 128;
@@ -129,29 +129,29 @@ string ALU::floatToHex(float value)
 return decToHex(sign * 128 + exponent * 16 + mantissa);
 }
 
-string ALU::addFloat(string& a, string& b)
+string ALU::addFloat(const string& a, const string& b)
 {
     float result = hexToFloat(a) + hexToFloat(b);
 
 return floatToHex(result);
 }
 
-string ALU::bitOr(string& a, string& b)
+string ALU::bitOr(const string& a, const string& b)
 {
     return decToHex(hexToDec(a) | hexToDec(b));
 }
 
-string ALU::bitAnd(string& a, string& b)
+string ALU::bitAnd(const string& a, const string& b)
 {
     return decToHex(hexToDec(a) & hexToDec(b));
 }
 
-string ALU::bitXor(string& a, string& b)
+string ALU::bitXor(const string& a, const string& b)
 {
     return decToHex(hexToDec(a) ^ hexToDec(b));
 }
 
-string ALU::rotateRight(string& a, int steps)
+string ALU::rotateRight(const string& a, int steps)
 {
     int value = hexToDec(a);
     for (int i = 0; i < steps ;++i)
